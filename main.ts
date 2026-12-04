@@ -15,10 +15,12 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const src = join(root, "entry.png");
 
 const buf = readFileSync(src);
+const pngSignature = buf.subarray(0, 8).toString("hex");
+const ihdrTag = buf.subarray(12, 16).toString("ascii");
 if (
   buf.length < 33 ||
-  buf.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a" ||
-  buf.subarray(12, 16).toString("ascii") !== "IHDR"
+  pngSignature !== "89504e470d0a1a0a" ||
+  ihdrTag !== "IHDR"
 ) {
   throw new Error("entry.png is not a PNG");
 }
